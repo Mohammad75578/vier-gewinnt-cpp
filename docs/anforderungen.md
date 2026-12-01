@@ -12,8 +12,8 @@ Quelle: Aufgabenblatt 51, Programmiertechnik 2026/2027.
 | A3 | Grundversion: zwei menschliche Spieler | `Game::playRound` | Nov | erledigt |
 | A4 | Pro zusätzlichem Spieler +2 Reihen und +2 Spalten | `Board::columnsFor`, `Board::rowsFor` | Nov (vorgezogen) | erledigt |
 | A5 | Ungültige Eingaben werden erkannt | `Input::readInt`, `Input::readNonEmpty`, `Board::placeToken` | Nov | erledigt |
-| A6 | Unentschieden wird erkannt | `Board::isFull` | Dez (vorgezogen) | erledigt |
-| A7 | Gewinn (4 in einer Reihe: horizontal, vertikal, diagonal) wird erkannt | `Board::checkWin` | Dez | offen |
+| A6 | Unentschieden wird erkannt | `Board::isFull`, `Game::playRound` | Dez | erledigt |
+| A7 | Gewinn (4 in einer Reihe: horizontal, vertikal, diagonal) wird erkannt | `Board::checkWin`, `Board::hasLineFrom` | Dez | erledigt |
 | A8 | Spielstand speichern und laden (Textdatei, mit Prüfung) | geplant: Klasse `SaveGame` | Jan | offen |
 | A9 | Highscore nach Siegen absteigend, bei Gleichstand alphabetisch | geplant: Klasse `Highscore` | Jan | offen |
 | A10 | Versionierung in GitHub (Struktur, Commits, Branches, Tags) | Repository `vier-gewinnt-cpp` | laufend | in Arbeit |
@@ -53,7 +53,7 @@ Quelle: Aufgabenblatt 51, Programmiertechnik 2026/2027.
 |     Input (namespace)   |          | + placeToken(col, symbol)   |
 +-------------------------+          | + display()                 |
 | + readInt(min, max)     |          | + isColumnFull() / isFull() |
-| + readNonEmpty()        |          | + checkWin()   (Dezember)   |
+| + readNonEmpty()        |          | + checkWin(symbol)          |
 +-------------------------+          +-----------------------------+
 ```
 
@@ -83,15 +83,32 @@ main() -> Game::run() -> Hauptmenü
               board.display()
               Spalte lesen (0 = Abbruch)
               board.placeToken() == false  -> gleicher Spieler nochmal
+              board.checkWin(symbol)       -> Sieger melden, addWin(), Ende
               board.isFull()               -> Unentschieden, Ende
               current = (current + 1) % playerCount
    0 -> Programmende
 ```
 
+### Gewinnprüfung (umgesetzt im Dezember)
+
+`Board::checkWin(char symbol) const` prüft ab jedem Feld mit diesem Symbol vier Richtungen
+mit der Hilfsmethode `hasLineFrom(row, col, rowStep, colStep, symbol)`:
+
+| Richtung | rowStep | colStep | Bedeutung |
+|---|---|---|---|
+| rechts | 0 | +1 | waagrecht |
+| unten | +1 | 0 | senkrecht |
+| rechts unten | +1 | +1 | Diagonale fallend `\` |
+| links unten | +1 | −1 | Diagonale steigend `/` |
+
+`hasLineFrom` bricht ab, sobald ein Feld außerhalb des Spielfelds liegt oder ein anderes
+Symbol enthält. Die Länge steht zentral in `Board::WIN_LENGTH = 4`.
+
+In `Game::playRound` wird nach jedem gesetzten Stein ZUERST auf Gewinn und DANN auf ein
+volles Feld geprüft, damit ein Sieg mit dem letzten freien Feld als Sieg zählt.
+
 ### Geplante Erweiterungen
 
-- **Dezember:** `Board::checkWin(char symbol) const` – prüft ab jedem Feld vier Richtungen
-  (rechts, unten, diagonal rechts-unten, diagonal links-unten).
 - **Januar:** Klasse `SaveGame` (Textdatei mit Formatversion, Spieleranzahl, Namen, Symbolen,
   aktuellem Spieler, Feldgröße, Zellen; Prüfung beim Laden) und Klasse `Highscore`
   (Datei `data/highscore.txt`, Sortierung nach Siegen, dann alphabetisch).
