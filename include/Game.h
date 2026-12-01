@@ -15,7 +15,8 @@
 //                                  ├─ Spieleranzahl / Namen -> Player-Objekte
 //                                  └─ Neues Spiel -> Board + Zugschleife
 //
-// Stand: Meilenstein November (Zwei-Spieler-Grundversion ohne Speichern).
+// Stand: Meilenstein Dezember (vollständiges Regelwerk: Gewinn und
+//   Unentschieden werden erkannt, Siege werden pro Sitzung gezählt).
 //   Menüpunkte 4 (Speichern), 5 (Laden) und 6 (Highscore) sind schon im Menü
 //   sichtbar, werden aber erst im Januar-Meilenstein umgesetzt.
 // ============================================================================
