@@ -1,0 +1,24 @@
+# Upload-Hilfsskript (gehört nicht zum Projekt)
+hochladen.sh
+
+# Kompilierte Dateien
+*.exe
+*.o
+*.obj
+vier_gewinnt
+test_board
+
+# Build-Ordner
+build/
+bin/
+obj/
+Debug/
+Release/
+x64/
+cmake-build-*/
+
+# Einstellungen von Entwicklungsumgebungen
+.vs/
+.vscode/
+.idea/
+*.user
