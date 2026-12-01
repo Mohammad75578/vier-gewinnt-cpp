@@ -48,18 +48,19 @@ void Game::showMenu() const {
               << "----------------------------------------\n";
 
     // Kleine Statuszeile, damit man sieht, was schon eingestellt ist.
+    // Seit Dezember auch mit den Siegen dieser Sitzung (dauerhafter
+    // Highscore in einer Datei folgt im Januar).
     std::cout << "  Spieler: " << playerCount;
-    if (!players.empty()) {
-        std::cout << " (";
-        for (std::size_t i = 0; i < players.size(); ++i) {
-            if (i > 0) std::cout << ", ";
-            std::cout << players[i].getName() << " = " << players[i].getSymbol();
-        }
-        std::cout << ")";
+    if (players.empty()) {
+        std::cout << " (noch keine Namen)\n";
     } else {
-        std::cout << " (noch keine Namen)";
+        std::cout << '\n';
+        for (const Player& p : players) {
+            std::cout << "    " << p.getName() << " (" << p.getSymbol() << "): "
+                      << p.getWins() << (p.getWins() == 1 ? " Sieg" : " Siege") << '\n';
+        }
     }
-    std::cout << "\n----------------------------------------\n";
+    std::cout << "----------------------------------------\n";
 }
 
 // Verteilt die Menüauswahl auf die passende Methode.
@@ -152,12 +153,12 @@ void Game::notYetAvailable(const std::string& feature) const {
 //        - Spielfeld anzeigen
 //        - aktuellen Spieler nach einer Spalte fragen (0 = Abbruch)
 //        - Stein setzen; ist die Spalte voll, darf DERSELBE Spieler neu wählen
-//        - Feld voll?  -> Unentschieden, Ende
+//        - Vier in einer Reihe? -> Sieger melden, Sieg zählen, Ende
+//        - Feld voll?           -> Unentschieden, Ende
 //        - sonst Zugwechsel zum nächsten Spieler (reihum, auch bei 3-4 Spielern)
 //
-// TODO (Meilenstein Dezember, 17.12.2026):
-//   Nach jedem gesetzten Stein board.checkWin(symbol) aufrufen und bei
-//   einem Gewinn den Sieger melden und die Partie beenden.
+// Wichtig: Erst auf Gewinn prüfen, DANN auf volles Feld. Wer mit dem
+// allerletzten freien Feld vier in eine Reihe bringt, hat gewonnen.
 // ---------------------------------------------------------------------------
 void Game::playRound() {
     Board board(playerCount);
@@ -169,7 +170,8 @@ void Game::playRound() {
     while (true) {
         board.display();
 
-        const Player& player = players[current];
+        // Nicht-const Referenz, weil bei einem Sieg addWin() aufgerufen wird.
+        Player& player = players[current];
         std::string prompt = player.getName() + " (" + player.getSymbol()
                            + "), Spalte waehlen (1-" + std::to_string(board.getColumns())
                            + ", 0 = Abbruch): ";
@@ -186,6 +188,17 @@ void Game::playRound() {
             std::cout << "Spalte " << column
                       << " ist voll. Bitte eine andere Spalte waehlen.\n";
             continue;   // kein Zugwechsel, derselbe Spieler ist noch dran
+        }
+
+        // Gewinn: hat der Spieler mit diesem Stein vier in einer Reihe?
+        if (board.checkWin(player.getSymbol())) {
+            board.display();
+            player.addWin();
+            std::cout << "*** " << player.getName() << " (" << player.getSymbol()
+                      << ") hat gewonnen! ***\n"
+                      << "Siege von " << player.getName() << " in dieser Sitzung: "
+                      << player.getWins() << '\n';
+            return;   // zurück ins Hauptmenü
         }
 
         // Unentschieden: Feld komplett voll

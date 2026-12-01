@@ -112,6 +112,67 @@ bool Board::isFull() const {
     return true;
 }
 
+// ---------------------------------------------------------------------------
+// Gewinnprüfung (Meilenstein Dezember).
+//
+// Idee: Wir gehen JEDES Feld des Spielfelds durch. Liegt dort ein Stein des
+// gesuchten Symbols, prüfen wir von diesem Feld aus vier Richtungen:
+//
+//     (0, +1)  -> nach rechts          = waagrecht   ----
+//     (+1, 0)  -> nach unten           = senkrecht   |
+//     (+1, +1) -> nach rechts unten    = diagonal    \  (fallend)
+//     (+1, -1) -> nach links unten     = diagonal    /  (steigend)
+//
+// Die Gegenrichtungen (links, oben, ...) brauchen wir nicht: Eine Reihe
+// nach links ist dieselbe Reihe wie nach rechts, nur von ihrem anderen Ende
+// aus gesehen – und dieses andere Ende besuchen wir ja auch.
+// ---------------------------------------------------------------------------
+bool Board::checkWin(char symbol) const {
+    // Richtungen als Paare (Schritt in Reihen, Schritt in Spalten)
+    const int directions[4][2] = {
+        {0, 1},    // waagrecht
+        {1, 0},    // senkrecht
+        {1, 1},    // diagonal nach rechts unten
+        {1, -1}    // diagonal nach links unten
+    };
+
+    for (int row = 0; row < rows; ++row) {
+        for (int col = 0; col < columns; ++col) {
+            if (grid[row][col] != symbol) {
+                continue;   // hier liegt nicht unser Stein -> nächstes Feld
+            }
+            for (const auto& dir : directions) {
+                if (hasLineFrom(row, col, dir[0], dir[1], symbol)) {
+                    return true;   // vier in einer Reihe gefunden
+                }
+            }
+        }
+    }
+    return false;   // nirgends vier in einer Reihe
+}
+
+// ---------------------------------------------------------------------------
+// Prüft genau eine Reihe: Startfeld (row, col), dann WIN_LENGTH - 1 Schritte
+// in Richtung (rowStep, colStep). Jedes Feld muss im Spielfeld liegen UND
+// das Symbol enthalten. Sobald eins davon nicht stimmt -> false.
+// ---------------------------------------------------------------------------
+bool Board::hasLineFrom(int row, int col, int rowStep, int colStep, char symbol) const {
+    for (int i = 0; i < WIN_LENGTH; ++i) {
+        int r = row + i * rowStep;
+        int c = col + i * colStep;
+
+        // Außerhalb des Spielfelds? Dann kann hier keine Viererreihe sein.
+        // (Diese Prüfung verhindert auch einen Zugriff außerhalb des Vektors.)
+        if (r < 0 || r >= rows || c < 0 || c >= columns) {
+            return false;
+        }
+        if (grid[r][c] != symbol) {
+            return false;
+        }
+    }
+    return true;
+}
+
 int Board::getRows() const {
     return rows;
 }
