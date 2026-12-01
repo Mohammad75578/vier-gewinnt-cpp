@@ -13,10 +13,9 @@
 //   - Einen Spielstein in eine Spalte "fallen lassen" (placeToken).
 //   - Das Spielfeld auf der Konsole ausgeben (display).
 //   - Prüfen, ob eine Spalte oder das ganze Feld voll ist.
-//
-// Hinweis zum Projektplan:
-//   Die Gewinnprüfung (checkWin: horizontal, vertikal, diagonal) gehört laut
-//   Meilensteinplan zum Dezember (17.12.2026) und wird dann hier ergänzt.
+//   - Prüfen, ob ein Spieler vier Steine in einer Reihe hat (checkWin):
+//     waagrecht, senkrecht und in beiden diagonalen Richtungen.
+//     (Meilenstein Dezember, 17.12.2026)
 // ============================================================================
 
 #ifndef BOARD_H
@@ -34,6 +33,7 @@ public:
     static constexpr int MIN_PLAYERS  = 2;
     static constexpr int MAX_PLAYERS  = 4;
     static constexpr char EMPTY       = '.';  // Zeichen für ein leeres Feld
+    static constexpr int WIN_LENGTH   = 4;    // so viele Steine in einer Reihe gewinnen
 
     // Berechnet die Spaltenanzahl für eine Spieleranzahl (z. B. 4 -> 11).
     static int columnsFor(int playerCount);
@@ -57,6 +57,10 @@ public:
     // true, wenn das gesamte Spielfeld voll ist (-> Unentschieden).
     bool isFull() const;
 
+    // true, wenn 'symbol' irgendwo vier Steine in einer Reihe hat
+    // (waagrecht, senkrecht oder diagonal). Gilt für jede Feldgröße.
+    bool checkWin(char symbol) const;
+
     // Getter für die Feldgröße.
     int getRows() const;
     int getColumns() const;
@@ -65,6 +69,10 @@ private:
     int rows;                                // Anzahl Reihen
     int columns;                             // Anzahl Spalten
     std::vector<std::vector<char>> grid;     // grid[reihe][spalte], Reihe 0 = oben
+
+    // Hilfsmethode für checkWin: Liegen ab Feld (row, col) in Richtung
+    // (rowStep, colStep) vier gleiche Steine 'symbol' hintereinander?
+    bool hasLineFrom(int row, int col, int rowStep, int colStep, char symbol) const;
 };
 
 #endif // BOARD_H
