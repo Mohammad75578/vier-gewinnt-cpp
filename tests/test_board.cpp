@@ -71,6 +71,77 @@ int main() {
     }
     check(full.isFull(), "42 Steine -> Feld voll (Unentschieden)");
 
+    // ---- Gewinnprüfung (Meilenstein Dezember) ----
+    // Spalten werden hier 0-basiert angegeben (0 = Spalte 1 im Spiel).
+    {
+        Board b(2);
+        check(!b.checkWin('X'), "Leeres Feld -> kein Gewinn");
+    }
+    {
+        Board b(2);
+        b.placeToken(0, 'X'); b.placeToken(1, 'X'); b.placeToken(2, 'X');
+        check(!b.checkWin('X'), "3 waagrecht -> noch kein Gewinn");
+        b.placeToken(3, 'X');
+        check(b.checkWin('X'), "4 waagrecht -> Gewinn");
+        check(!b.checkWin('O'), "Gewinn zaehlt nur fuer das richtige Symbol");
+    }
+    {
+        Board b(2);
+        for (int i = 0; i < 4; ++i) b.placeToken(6, 'O');
+        check(b.checkWin('O'), "4 senkrecht (rechter Rand) -> Gewinn");
+    }
+    {
+        // Diagonal steigend /  : Spalte 0 hat 1 Stein, Spalte 1 hat 2, ...
+        Board b(2);
+        b.placeToken(0, 'X');
+        b.placeToken(1, 'O'); b.placeToken(1, 'X');
+        b.placeToken(2, 'O'); b.placeToken(2, 'O'); b.placeToken(2, 'X');
+        b.placeToken(3, 'O'); b.placeToken(3, 'O'); b.placeToken(3, 'O');
+        check(!b.checkWin('X'), "3 diagonal steigend -> noch kein Gewinn");
+        b.placeToken(3, 'X');
+        check(b.checkWin('X'), "4 diagonal steigend (/) -> Gewinn");
+    }
+    {
+        // Diagonal fallend \  : Spiegelbild, Spalte 6 hat 1 Stein, Spalte 5 hat 2, ...
+        Board b(2);
+        b.placeToken(6, 'O');
+        b.placeToken(5, 'X'); b.placeToken(5, 'O');
+        b.placeToken(4, 'X'); b.placeToken(4, 'X'); b.placeToken(4, 'O');
+        b.placeToken(3, 'X'); b.placeToken(3, 'X'); b.placeToken(3, 'X'); b.placeToken(3, 'O');
+        check(b.checkWin('O'), "4 diagonal fallend (\\) -> Gewinn");
+    }
+    {
+        Board b(2);
+        b.placeToken(0, 'X'); b.placeToken(1, 'X'); b.placeToken(2, 'O');
+        b.placeToken(3, 'X'); b.placeToken(4, 'X');
+        check(!b.checkWin('X'), "Unterbrochene Reihe X X O X X -> kein Gewinn");
+    }
+    {
+        Board b(4);   // 11 x 10
+        for (int col = 7; col <= 10; ++col) b.placeToken(col, '@');
+        check(b.checkWin('@'), "4 Spieler: waagrecht am rechten Rand -> Gewinn");
+    }
+    {
+        Board b(4);   // 11 x 10: Spalte 0 bis ganz oben fuellen, oben 4x '#'
+        for (int i = 0; i < 6; ++i) b.placeToken(0, (i % 2 == 0) ? 'X' : 'O');
+        for (int i = 0; i < 4; ++i) b.placeToken(0, '#');
+        check(b.checkWin('#'), "4 Spieler: senkrecht in der obersten Reihe -> Gewinn");
+        check(b.isColumnFull(0), "Spalte 0 auf dem 11x10-Feld ist nach 10 Steinen voll");
+    }
+
+    {
+        // Volles Feld OHNE Viererreihe: diese 42 Züge (Spalten 1-7, X und O
+        // abwechselnd) ergeben ein echtes Unentschieden.
+        const int moves[42] = {7,5,7,3,4,1,1,3,2,7,7,3,5,7,5,6,4,7,2,6,2,
+                               4,1,6,3,2,3,1,3,4,6,5,2,2,5,4,6,5,4,6,1,1};
+        Board b(2);
+        for (int i = 0; i < 42; ++i) {
+            b.placeToken(moves[i] - 1, (i % 2 == 0) ? 'X' : 'O');
+        }
+        check(b.isFull() && !b.checkWin('X') && !b.checkWin('O'),
+              "Volles Feld ohne Viererreihe -> Unentschieden, kein Gewinner");
+    }
+
     // ---- Player ----
     Player p("Mo", 'X');
     check(p.getName() == "Mo" && p.getSymbol() == 'X', "Player speichert Name und Symbol");
